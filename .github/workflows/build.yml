@@ -83,6 +83,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install cython==0.29.37 buildozer
 
+      - name: Preparar SDK (instala build-tools estable)
+        run: |
+          # Buildozer elige por defecto la versión más nueva de build-tools, que hoy
+          # es una versión candidata (rc) y no se puede instalar. La primera pasada
+          # solo descarga el SDK/NDK y se espera que falle en ese punto.
+          buildozer -v android debug || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;34.0.0" || true
+          echo "build-tools instalados:"
+          ls "$SDK/build-tools"
+          test -x "$SDK/build-tools/34.0.0/aidl" || { echo "ERROR: no se instaló aidl"; exit 1; }
+
       - name: Compilar APK
         run: buildozer -v android debug
 
